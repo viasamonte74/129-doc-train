@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+*.jsonl
+*.json
+!train/requirements.txt
+runs/
+merged/
+out/
+data/
+*.safetensors
+*.tgz
+env.sh
+.env

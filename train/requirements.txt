@@ -1,0 +1,12 @@
+torch>=2.6
+transformers==5.27.1
+peft==0.22.0
+accelerate>=1.12
+safetensors
+huggingface_hub
+pillow
+rapidfuzz
+pypdfium2
+jsonschema
+numpy
+torchvision
