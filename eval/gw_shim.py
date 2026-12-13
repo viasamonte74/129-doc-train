@@ -18,4 +18,4 @@ class H(http.server.BaseHTTPRequestHandler):
                "choices": [{"index": 0, "text": services.choice_text(c), "finish_reason": str(c.get("finish_reason") or "stop"), "logprobs": None}],
                "usage": {"prompt_tokens": int(u.get("prompt_tokens") or 0), "completion_tokens": int(u.get("completion_tokens") or 0)}}
         raw = json.dumps(out).encode(); self.send_response(200); self.send_header("content-type", "application/json"); self.send_header("content-length", str(len(raw))); self.end_headers(); self.wfile.write(raw)
-http.server.ThreadingHTTPServer(("127.0.0.1", PORT), H).serve_forever()
+http.server.ThreadingHTTPServer((sys.argv[3] if len(sys.argv) > 3 else "127.0.0.1", PORT), H).serve_forever()

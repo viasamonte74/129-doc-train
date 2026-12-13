@@ -52,7 +52,9 @@ for f in json.load(open(a.items)):
     schemas = {t["name"]: t["schema"] for t in types}
     for s in segs:
         numbers = s["pages"]; first = numbers[0]; mine = [md[p - 1] for p in numbers]
-        if H.paged(mine):
+        if hasattr(H, "by_image") and H.by_image(mine):
+            answers[H.extract_image_prompt(schemas[s["type"]], first, md[first - 1])] = J({"data": s["data"]})
+        elif H.paged(mine):
             for at, p in enumerate(numbers):
                 shown = [(q, md[q - 1]) for q in numbers[max(0, at - 1):at + 1]]
                 answers[H.extract_prompt(schemas[s["type"]], shown, p)] = J({"data": H.pack(page_part(s["data"], s["rules"], p, "", {"last": first, "first": first}))})

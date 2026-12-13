@@ -9,7 +9,8 @@ Only source code is here. No data, model weights, run outputs or credentials.
 ## Layout
 - `train/`: data builders, trainer, merge, inference, scoring. See `train/README.md` for the parsing pipeline.
 - `scripts/`: the launch scripts of each training stage, the engine launchers and the test gate.
-- `eval/`: analysis tools (where a system run loses points, the validator's weight-similarity sketch, an end-to-end test of an artifact's web service).
+- `eval/`: analysis tools (where a system run loses points, why receipts fail, the validator's weight-similarity sketch, engine repeatability across restarts, an end-to-end test of an artifact's web service).
+- `deploy/`: fetch a committed submission by revision and run it in the validator's pinned engine and sandbox images.
 
 ## Training stages
 | Run | Script | What it trains |
@@ -19,6 +20,7 @@ Only source code is here. No data, model weights, run outputs or credentials.
 | s2 | `scripts/fin_train.sh` | corrected page-by-page extract targets for financial statements (`train/focus.py`) |
 | s3 | `scripts/gr_train.sh` | grounding, with digit-weighted loss on box coordinates (`train/focus2.py`) |
 | s4 | `scripts/rc_train.sh` | receipts (`train/focus3.py`) |
+| s5 | `scripts/img_train.sh` | extraction of short one-page documents with the page image in view (`train/focus4.py`) |
 | c1 | `scripts/clean_train.sh` | one run from the base model with every task from the first step (`train/clean_set.py`) |
 
 ## Testing

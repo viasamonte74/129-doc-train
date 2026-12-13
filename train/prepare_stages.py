@@ -71,6 +71,7 @@ def chosen_box(rule, page):
 
 rows = []
 count = collections.Counter()
+scanned = {r["doc_id"]: bool(r.get("scanned")) for r in train_rows if r.get("doc_id")}
 for d in train_ids:
     r = docs[d]; md = pages_of(r); n = len(md)
     schema, expected, rules = json.loads(r["data_schema"]), json.loads(r["expected_output"]), json.loads(r["field_rules"])
@@ -88,6 +89,11 @@ for d in train_ids:
         rows.append({"id": f"{d}#x", "kind": "stage", "type": "sys_extract", "doc_id": d,
                      "prompt": H.extract_prompt(schema, numbered), "target": J({"data": expected})})
         count["extract"] += 1
+    # extract with the page image in view: short one-page documents (receipts), as the harness does it
+    if hasattr(H, "by_image") and H.by_image(md):
+        rows.append({"id": f"{d}#xi", "kind": "stage", "type": "sys_extract_image", "doc_id": d, "pdf": r["pdf"], "page": 1, "scanned": scanned.get(d, False),
+                     "prompt": H.extract_image_prompt(schema, 1 + off, md[0]), "target": J({"data": expected})})
+        count["extract_image"] += 1
     # ground: per page, the values evidenced on it, in the order the harness lists them
     for p in range(1, n + 1):
         entries = []
@@ -132,6 +138,6 @@ with open(a.out, "w") as f:
     for r in rows: f.write(J(r) + "\n")
 kinds = collections.Counter(r["type"] if r.get("kind") == "stage" else "parse" for r in rows)
 print("built", dict(count)); print(f"wrote {a.out}: {len(rows)} rows", dict(kinds))
-for t in ("sys_extract", "sys_extract_page", "sys_ground", "sys_split"):
+for t in ("sys_extract", "sys_extract_page", "sys_extract_image", "sys_ground", "sys_split"):
     L = sorted(len(r["target"]) for r in rows if r.get("type") == t); P = sorted(len(r["prompt"]) for r in rows if r.get("type") == t)
     if L: print(f"  {t:17s} target chars median {L[len(L)//2]} p90 {L[int(len(L)*.9)]} max {L[-1]} | prompt chars median {P[len(P)//2]} p90 {P[int(len(P)*.9)]} max {P[-1]}")
